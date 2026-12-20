@@ -6,10 +6,12 @@
     "false alarm ids": []
   },
   "whole board": {
-    "messages": 20,
-    "danger level accepted": 20,
+    "messages": 100,
+    "danger level accepted": 99,
     "errors": 0,
-    "average seconds": 9.3,
-    "wrong": []
+    "average seconds": 6.9,
+    "wrong": [
+      "f075: got none"
+    ]
   }
 }
