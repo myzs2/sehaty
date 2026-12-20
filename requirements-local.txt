@@ -1,0 +1,8 @@
+# Full version on your own machine: local bge-base + cross-encoder, and the medicine engine.
+# Install torch first (CPU build):  pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+-r requirements.txt
+torch==2.16.0
+sentence-transformers==6.3.0
+pandas==3.1.2
+pyarrow==26.0.1
+RapidFuzz==4.0.1

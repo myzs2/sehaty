@@ -1,6 +1,7 @@
 # LLM providers. The agents call only ask_llm(prompt) and get a dictionary back.
 # To switch provider, change LLM_PROVIDER: no agent changes. Keys are read here and never printed or saved.
 
+import contextvars
 import json
 import os
 import time
@@ -31,7 +32,14 @@ def read_value(path, name):
     return value
 
 
+# The visitor's own Gemini key for THIS request (from the page). A ContextVar keeps one value per request, also in
+# the threads where LangGraph runs the specialists, so two visitors never see each other's key. Never saved.
+visitor_key = contextvars.ContextVar("visitor_key", default="")
+
+
 def gemini_keys():
+    if visitor_key.get() != "":
+        return [visitor_key.get()]                   # the visitor pays with their own free quota
     keys = []
     from_env = os.environ.get("GEMINI_API_KEY", "")
     for key in from_env.split(","):
@@ -136,7 +144,11 @@ def ask_openrouter(prompt):
 FAKE_REPLIES = {}
 
 
+FAKE_SEEN_KEYS = []          # tests check which key a call would have used
+
+
 def ask_fake(prompt):
+    FAKE_SEEN_KEYS.append(visitor_key.get())
     for marker in FAKE_REPLIES:
         if "#" + marker + "#" in prompt:
             return FAKE_REPLIES[marker]

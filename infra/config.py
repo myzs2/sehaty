@@ -25,6 +25,11 @@ OPENROUTER_KEY_NAME = "openrouterkey_AI_tests"
 # ---- knowledge library ----
 CHUNKS_FILE = os.path.join(ROOT, "data", "knowledge", "medlineplus.jsonl")
 VECTORS_FILE = os.path.join(ROOT, "data", "knowledge", "medlineplus.npy")
+GEMINI_VECTORS_FILE = os.path.join(ROOT, "data", "knowledge", "medlineplus_gemini.npy")
+
+# "local" = bge-base + cross-encoder on this machine (best, needs ~2 GB RAM)
+# "gemini" = Gemini embeddings, no local model (light: fits a free 512 MB server)
+SEARCH_MODE = setting("SEARCH_MODE", "local")
 LAB_RANGES_FILE = os.path.join(ROOT, "data", "knowledge", "lab_ranges.csv")
 QDRANT_PATH = setting("QDRANT_PATH", ":memory:")          # embedded Qdrant: inside this program, no server
 COLLECTION = "sehaty_board"
@@ -33,10 +38,13 @@ RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L12-v2"
 DEVICE = setting("DEVICE", "cpu")
 CANDIDATES = 30
 BEST_CHUNKS = 5
-CUT_OFF = -3.0
+CUT_OFF = -3.0                  # local mode: cross-encoder score
+GEMINI_CUT_OFF = float(setting("GEMINI_CUT_OFF", "0.70"))      # gemini mode: cosine similarity, measured in RESULTS.md
 
 # ---- medicine engine (a copy of the graduation project's engine) ----
 DRUG_ENGINE_FOLDER = os.path.join(ROOT, "infra", "drug_engine")
 
 # ---- web ----
-PORT = int(setting("PORT", "7860"))                         # 7860 is the Hugging Face Spaces port
+PORT = int(setting("PORT", "7860"))
+HOURLY_LIMIT_PER_VISITOR = int(setting("HOURLY_LIMIT_PER_VISITOR", "15"))    # protects the free LLM quota
+DAILY_LIMIT = int(setting("DAILY_LIMIT", "300"))

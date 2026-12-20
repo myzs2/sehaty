@@ -16,7 +16,7 @@
 🔁 تغيير مزود الـ LLM إعداد واحد، من غير ما ألمس أي agent
 🧪 Tests بـ pytest + Docker + Hugging Face Space
 
-🔗 GitHub: <link>
-🔗 جربه: <link>
+🔗 GitHub: https://github.com/myzs2/sehaty
+🔗 الديمو: قريب على Render (نسخة خفيفة مجانية)
 
 #AI #MultiAgent #LangGraph #RAG #Pydantic #FastAPI #HealthTech #Egypt #EchoInc

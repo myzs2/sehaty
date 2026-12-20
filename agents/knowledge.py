@@ -1,7 +1,7 @@
 # Knowledge agent: finds the MedlinePlus chunks that answer the question, with their links.
 
 from core.models import AgentReport, Citation
-from infra import config, knowledge
+from infra import knowledge
 
 
 def run(patient_input, plan):
@@ -17,7 +17,7 @@ def run(patient_input, plan):
     citations = []
     number = 0
     for chunk in best:
-        if chunk["score"] < config.CUT_OFF:            # a weak chunk is dropped, even among the best 5
+        if chunk["score"] < knowledge.cut_off():       # a weak chunk is dropped, even among the best 5
             continue
         number = number + 1
         findings.append("SOURCE [" + str(number) + "] " + chunk["header"] + " (" + chunk["url"] + "):\n" + chunk["text"])

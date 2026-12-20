@@ -1,13 +1,3 @@
----
-title: Sehaty
-emoji: 🩺
-colorFrom: green
-colorTo: blue
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # Sehaty (صحتي) – a multi-agent medical assistant for Egypt
 
 Sehaty is a board of AI agents that answers health questions in Egyptian Arabic or English.
@@ -58,12 +48,14 @@ core/      data contracts (Pydantic) and business rules – no framework, no net
   rules.py    emergency rules, risk level, needs_human_review
 agents/    the agents and the LangGraph board (board.py), prompts in agents/prompts
 infra/     outside world: LLM providers, the medical library, the medicine engine, lab ranges, settings
-web/       FastAPI (POST /api/ask, docs at /docs) and one HTML page
+web/       FastAPI (POST /api/ask, docs at /docs), question limits, one HTML page (English / Arabic)
+ingest/    one-time build of the light vectors
 tests/     pytest: contracts, rules, the whole board with a fake LLM, the library search
 eval/      run_eval.py on the 100 test messages of the graduation project
 ```
 
-Switching the LLM provider is one setting: `LLM_PROVIDER=gemini | openrouter | fake`. No agent changes.
+Switching the LLM provider is one setting: `LLM_PROVIDER=gemini | openrouter | fake`; switching the search is
+`SEARCH_MODE=local | gemini`. No agent changes.
 
 ## Better than the first version
 
@@ -75,16 +67,43 @@ Switching the LLM provider is one setting: `LLM_PROVIDER=gemini | openrouter | f
 | Final decision | free text | `FinalDecision`: decision, risk level, needs human review, reasons |
 | Transparency | – | `traces`: every step, who did it, how long |
 | Patient data | stored on the server | kept in the user's browser only |
-| Deployment | local | Docker + Hugging Face Space |
-| Provider | OpenRouter only | Gemini (free), OpenRouter (paid, hard $ limit), fake (tests) |
+| Deployment | local | Docker + free cloud server (Render) |
+| Provider | OpenRouter only | Gemini (free), OpenRouter (paid, hard $ limit), fake (tests); visitors can bring their own key |
+
+## Two search modes (one setting, no agent changes)
+
+| `SEARCH_MODE` | Meaning search | Rerank | RAM | Where |
+|---|---|---|---|---|
+| `local` | bge-base-en-v1.5 on CPU | MiniLM cross-encoder | ~2 GB | your machine (`Dockerfile.local`) |
+| `gemini` | Gemini `gemini-embedding-001` (API) | RRF only | ~300 MB | free server (`Dockerfile`, Render) |
+
+Both use the same 5,185 chunks, embedded Qdrant (in memory) and BM25.
+
+## Keys and cost
+
+- The answers use Gemini's **free** tier. A visitor can paste **their own free Gemini key** in the page: it stays in
+  their browser, is sent only with their question (header `X-Gemini-Key`) and is never stored or logged.
+- The owner's key on the server is optional. When it is used, each visitor gets 15 questions per hour and the server
+  300 per day (`web/limits.py`), so the free quota is protected.
+- The paid OpenRouter provider exists only for local tests and stops at a hard limit of $0.25.
 
 ## Run it
 
+Light version (no torch):
+
 ```powershell
 python -m venv .venv
-.venv\Scripts\pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
 .venv\Scripts\pip install -r requirements.txt
-$env:GEMINI_API_KEY = "your key"          # never commit it
+$env:SEARCH_MODE = "gemini"
+$env:GEMINI_API_KEY = "your key"          # or leave it out and paste your key in the page
+.venv\Scripts\python -m uvicorn web.api:app --port 7860
+```
+
+Full version (local models, medicine engine when its data folder is present):
+
+```powershell
+.venv\Scripts\pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+.venv\Scripts\pip install -r requirements-local.txt
 .venv\Scripts\python -m uvicorn web.api:app --port 7860
 ```
 
@@ -93,15 +112,21 @@ Open http://localhost:7860 (API docs: http://localhost:7860/docs).
 Docker:
 
 ```powershell
-docker build -t sehaty .
+docker build -t sehaty .                                   # light
 docker run -p 7860:7860 -e GEMINI_API_KEY=your_key sehaty
+docker build -f Dockerfile.local -t sehaty-local .         # full
 ```
+
+Deploy free on Render: New + > Blueprint > this repository (`render.yaml`). Add `GEMINI_API_KEY` in the dashboard
+if you want a shared key; leave it empty to make every visitor use their own.
 
 Tests:
 
 ```powershell
 .venv\Scripts\python -m pytest -q
 ```
+
+The light vectors were made once with `python -m ingest.embed_gemini`.
 
 ## Results
 

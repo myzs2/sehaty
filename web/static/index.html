@@ -52,6 +52,12 @@
   </section>
   <aside>
     <div class="card">
+      <b data-text="keyTitle"></b>
+      <p class="note"><span data-text="keyNote"></span> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-text="keyLink"></a></p>
+      <input id="apiKey" type="password" autocomplete="off" placeholder="AIza...">
+      <p><button class="send" onclick="saveKey()" data-text="save"></button> <span id="keySaved" class="note"></span></p>
+    </div>
+    <div class="card">
       <b data-text="profile"></b>
       <p class="note" data-text="privacy"></p>
       <label data-text="age"></label><input id="age" type="number" min="0" max="120">
@@ -88,6 +94,10 @@ var TEXTS = {
     medicines: "Medicines I take", allergies: "Allergies",
     save: "Save", saved: "Saved ✓",
     reminders: "My reminders", noReminders: "No reminders yet.",
+    keyTitle: "Your Gemini key (optional)",
+    keyNote: "Use your own free key so you are never limited. It stays in this browser and is sent only with your question, never stored.",
+    keyLink: "Get a free key",
+    needKey: "Please add your free Gemini key (right side) to ask.",
     sources: "Sources",
     emergency: "This may be an emergency. Call 123 now.",
     doctorToday: "Please see a doctor today.",
@@ -109,6 +119,10 @@ var TEXTS = {
     medicines: "أدوية باخدها", allergies: "حساسية",
     save: "احفظ", saved: "اتحفظ ✓",
     reminders: "تذكيراتي", noReminders: "مفيش تذكيرات لسه.",
+    keyTitle: "مفتاح Gemini بتاعك (اختياري)",
+    keyNote: "حط مفتاحك المجاني عشان متتحددش بعدد أسئلة. بيتحفظ في المتصفح ده بس وبيتبعت مع سؤالك، ومش بيتخزن عندنا.",
+    keyLink: "هات مفتاح مجاني",
+    needKey: "حط مفتاح Gemini المجاني بتاعك (على الجنب) عشان تسأل.",
     sources: "المصادر",
     emergency: "ممكن تكون حالة طوارئ. اتصل بالإسعاف 123 دلوقتي.",
     doctorToday: "لازم تكشف عند دكتور النهارده.",
@@ -151,6 +165,10 @@ function readProfile() {
     conditions: listOf("conditions"), medicines: listOf("medicines"), allergies: listOf("allergies")
   };
 }
+function saveKey() {
+  localStorage.setItem("sehaty_key", document.getElementById("apiKey").value.trim());
+  document.getElementById("keySaved").textContent = t("saved");
+}
 function saveProfile() {
   localStorage.setItem("sehaty_profile", JSON.stringify(readProfile()));
   document.getElementById("saved").textContent = t("saved");
@@ -183,10 +201,15 @@ async function ask() {
   send.disabled = true;
   document.getElementById("wait").textContent = t("waiting");
   try {
-    var response = await fetch("/api/ask", { method: "POST", headers: {"Content-Type": "application/json"},
+    var headers = {"Content-Type": "application/json"};
+    var key = localStorage.getItem("sehaty_key") || "";
+    if (key !== "") headers["X-Gemini-Key"] = key;
+    var response = await fetch("/api/ask", { method: "POST", headers: headers,
       body: JSON.stringify({ message: message, profile: readProfile() }) });
-    if (!response.ok) throw new Error("bad answer");
     var result = await response.json();
+    if (response.status === 401) { document.getElementById("wait").textContent = t("needKey"); send.disabled = false; return; }
+    if (response.status === 429) { document.getElementById("wait").textContent = result.detail; send.disabled = false; return; }
+    if (!response.ok) throw new Error("bad answer");
     lastResult = result;
     show(result);
     saveReminder(result);
@@ -244,6 +267,7 @@ function saveReminder(result) {
   }
 }
 loadProfile();
+document.getElementById("apiKey").value = localStorage.getItem("sehaty_key") || "";
 applyLanguage();
 </script>
 </body>
