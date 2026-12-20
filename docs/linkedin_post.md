@@ -1,4 +1,4 @@
-# LinkedIn post (draft – Arabic)
+﻿# LinkedIn post (draft – Arabic)
 
 🩺 صحتي: من مشروع تخرج لـ "مجلس" من الـ AI Agents
 
@@ -14,7 +14,7 @@
 
 🏗️ Clean Architecture: core (Pydantic contracts + business rules) / agents / infra / web
 🔁 تغيير مزود الـ LLM إعداد واحد، من غير ما ألمس أي agent
-🧪 Tests بـ pytest + Docker + Hugging Face Space
+🧪 27 test بـ pytest + Docker، و99/100 في اختبار مستوى الخطر
 
 🔗 GitHub: https://github.com/myzs2/sehaty
 🔗 الديمو: قريب على Render (نسخة خفيفة مجانية)

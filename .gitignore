@@ -11,3 +11,4 @@ data/models/
 *.key
 apis.txt
 infra/drug_engine/data/
+data/knowledge/*.part.npy
