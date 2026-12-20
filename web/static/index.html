@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sehaty / صحتي</title>
+<style>
+  :root { --bg:#f5f7f6; --card:#fff; --ink:#1d2b27; --muted:#5f6f6a; --brand:#0f766e; --warn:#fdf3e7; --warnInk:#92400e; --bad:#fdecec; --badInk:#991b1b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--brand); color:#fff; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  header h1 { margin:0; font-size:24px; }
+  header p { margin:4px 0 0; opacity:.9; font-size:14px; }
+  #langButton { background:#fff; color:var(--brand); border:0; border-radius:8px; padding:8px 14px; font:inherit; cursor:pointer; }
+  main { max-width:1100px; margin:16px auto; padding:0 12px; display:grid; grid-template-columns: 1fr 300px; gap:16px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border-radius:10px; padding:14px; box-shadow:0 1px 3px rgba(0,0,0,.08); margin-bottom:14px; }
+  textarea, input, select { width:100%; font:inherit; padding:8px; border:1px solid #cfd8d5; border-radius:8px; }
+  textarea { min-height:90px; }
+  .send { background:var(--brand); color:#fff; border:0; border-radius:8px; padding:10px 18px; font:inherit; cursor:pointer; }
+  .send:disabled { opacity:.5; }
+  label { font-size:13px; color:var(--muted); display:block; margin:8px 0 2px; }
+  .answer { white-space:pre-wrap; line-height:1.7; }
+  .alert { border-radius:8px; padding:10px; margin-bottom:10px; }
+  .alert.warn { background:var(--warn); color:var(--warnInk); }
+  .alert.bad { background:var(--bad); color:var(--badInk); font-weight:bold; }
+  .sources { font-size:13px; border-top:1px solid #e2e8e6; padding-top:8px; }
+  .sources a { color:var(--brand); }
+  .sources div { direction:ltr; text-align:left; margin:3px 0; }
+  .note { font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 data-text="title"></h1>
+    <p data-text="subtitle"></p>
+  </div>
+  <button id="langButton" onclick="switchLanguage()"></button>
+</header>
+<main>
+  <section>
+    <div class="card">
+      <textarea id="message" dir="auto"></textarea>
+      <p><button class="send" id="send" onclick="ask()" data-text="ask"></button> <span id="wait" class="note"></span></p>
+    </div>
+    <div class="card" id="result" hidden>
+      <div id="alert"></div>
+      <p class="answer" id="answer" dir="auto"></p>
+      <div class="sources" id="sources"></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <b data-text="profile"></b>
+      <p class="note" data-text="privacy"></p>
+      <label data-text="age"></label><input id="age" type="number" min="0" max="120">
+      <label data-text="sex"></label>
+      <select id="sex"><option value="">—</option><option value="male" data-text="male"></option><option value="female" data-text="female"></option></select>
+      <label data-text="pregnant"></label>
+      <select id="pregnant"><option value="">—</option><option value="true" data-text="yes"></option><option value="false" data-text="no"></option></select>
+      <label data-text="conditions"></label><input id="conditions">
+      <label data-text="medicines"></label><input id="medicines">
+      <label data-text="allergies"></label><input id="allergies">
+      <p><button class="send" onclick="saveProfile()" data-text="save"></button> <span id="saved" class="note"></span></p>
+    </div>
+    <div class="card">
+      <b data-text="reminders"></b>
+      <div id="reminders" class="note"></div>
+    </div>
+  </aside>
+</main>
+<script>
+var TEXTS = {
+  en: {
+    title: "Sehaty / صحتي",
+    subtitle: "Ask about your health, your medicines or your lab results. Information only, not a diagnosis.",
+    switchTo: "عربي",
+    placeholder: "Write your question here…",
+    ask: "Ask",
+    waiting: "Thinking…",
+    failed: "Something went wrong, please try again.",
+    profile: "My health profile",
+    privacy: "Saved in this browser only, never on our server.",
+    age: "Age", sex: "Sex", male: "Male", female: "Female",
+    pregnant: "Pregnant?", yes: "Yes", no: "No",
+    conditions: "Long-term conditions (separate with commas)",
+    medicines: "Medicines I take", allergies: "Allergies",
+    save: "Save", saved: "Saved ✓",
+    reminders: "My reminders", noReminders: "No reminders yet.",
+    sources: "Sources",
+    emergency: "This may be an emergency. Call 123 now.",
+    doctorToday: "Please see a doctor today.",
+    review: "Please check this with your doctor or pharmacist."
+  },
+  ar: {
+    title: "Sehaty / صحتي",
+    subtitle: "اسأل عن صحتك أو أدويتك أو نتيجة تحاليلك. دي معلومات مش تشخيص.",
+    switchTo: "English",
+    placeholder: "اكتب سؤالك هنا…",
+    ask: "اسأل",
+    waiting: "ثواني…",
+    failed: "حصلت مشكلة، جرب تاني.",
+    profile: "ملفي الصحي",
+    privacy: "بيتحفظ في المتصفح ده بس، مش على السيرفر.",
+    age: "السن", sex: "النوع", male: "ذكر", female: "أنثى",
+    pregnant: "حامل؟", yes: "نعم", no: "لا",
+    conditions: "أمراض مزمنة (افصل بفاصلة)",
+    medicines: "أدوية باخدها", allergies: "حساسية",
+    save: "احفظ", saved: "اتحفظ ✓",
+    reminders: "تذكيراتي", noReminders: "مفيش تذكيرات لسه.",
+    sources: "المصادر",
+    emergency: "ممكن تكون حالة طوارئ. اتصل بالإسعاف 123 دلوقتي.",
+    doctorToday: "لازم تكشف عند دكتور النهارده.",
+    review: "راجع ده مع الدكتور أو الصيدلي."
+  }
+};
+var language = localStorage.getItem("sehaty_language") || "en";
+var lastResult = null;
+
+function t(name) { return TEXTS[language][name]; }
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  var items = document.querySelectorAll("[data-text]");
+  for (var i = 0; i < items.length; i++) { items[i].textContent = t(items[i].getAttribute("data-text")); }
+  document.getElementById("langButton").textContent = t("switchTo");
+  document.getElementById("message").placeholder = t("placeholder");
+  showReminders();
+  if (lastResult) show(lastResult);
+}
+function switchLanguage() {
+  language = language === "en" ? "ar" : "en";
+  localStorage.setItem("sehaty_language", language);
+  applyLanguage();
+}
+function listOf(id) {
+  var parts = document.getElementById(id).value.split(/[,،]/);
+  var items = [];
+  for (var i = 0; i < parts.length; i++) { if (parts[i].trim() !== "") items.push(parts[i].trim()); }
+  return items;
+}
+function readProfile() {
+  var age = document.getElementById("age").value;
+  var pregnant = document.getElementById("pregnant").value;
+  return {
+    age_years: age === "" ? null : Number(age),
+    sex: document.getElementById("sex").value || null,
+    pregnant: pregnant === "" ? null : pregnant === "true",
+    conditions: listOf("conditions"), medicines: listOf("medicines"), allergies: listOf("allergies")
+  };
+}
+function saveProfile() {
+  localStorage.setItem("sehaty_profile", JSON.stringify(readProfile()));
+  document.getElementById("saved").textContent = t("saved");
+}
+function loadProfile() {
+  var saved = JSON.parse(localStorage.getItem("sehaty_profile") || "null");
+  if (!saved) return;
+  document.getElementById("age").value = saved.age_years === null ? "" : saved.age_years;
+  document.getElementById("sex").value = saved.sex || "";
+  document.getElementById("pregnant").value = saved.pregnant === null ? "" : String(saved.pregnant);
+  document.getElementById("conditions").value = saved.conditions.join(", ");
+  document.getElementById("medicines").value = saved.medicines.join(", ");
+  document.getElementById("allergies").value = saved.allergies.join(", ");
+}
+function showReminders() {
+  var list = JSON.parse(localStorage.getItem("sehaty_reminders") || "[]");
+  var box = document.getElementById("reminders");
+  box.innerHTML = "";
+  if (list.length === 0) { box.textContent = t("noReminders"); return; }
+  for (var i = 0; i < list.length; i++) {
+    var line = document.createElement("div");
+    line.textContent = "⏰ " + list[i].medicine + " — " + list[i].times.join(", ");
+    box.appendChild(line);
+  }
+}
+async function ask() {
+  var message = document.getElementById("message").value.trim();
+  if (message === "") return;
+  var send = document.getElementById("send");
+  send.disabled = true;
+  document.getElementById("wait").textContent = t("waiting");
+  try {
+    var response = await fetch("/api/ask", { method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ message: message, profile: readProfile() }) });
+    if (!response.ok) throw new Error("bad answer");
+    var result = await response.json();
+    lastResult = result;
+    show(result);
+    saveReminder(result);
+    document.getElementById("wait").textContent = "";
+  } catch (error) {
+    document.getElementById("wait").textContent = t("failed");
+  }
+  send.disabled = false;
+}
+function show(result) {
+  document.getElementById("result").hidden = false;
+  var alertBox = document.getElementById("alert");
+  alertBox.innerHTML = "";
+  var d = result.decision;
+  var alertText = "";
+  var kind = "warn";
+  if (d.decision === "go_to_emergency") { alertText = t("emergency"); kind = "bad"; }
+  else if (d.decision === "see_doctor_today") { alertText = t("doctorToday"); }
+  else if (d.needs_human_review) { alertText = t("review"); }
+  if (alertText !== "") {
+    var box = document.createElement("div");
+    box.className = "alert " + kind;
+    box.textContent = alertText;
+    alertBox.appendChild(box);
+  }
+  document.getElementById("answer").textContent = result.answer;
+  var sources = document.getElementById("sources");
+  sources.innerHTML = "";
+  var links = [];
+  for (var i = 0; i < result.citations.length; i++) {
+    if (result.citations[i].url.indexOf("http") === 0) links.push(result.citations[i]);
+  }
+  if (links.length === 0) return;
+  var head = document.createElement("b");
+  head.textContent = t("sources");
+  sources.appendChild(head);
+  for (var j = 0; j < links.length; j++) {
+    var c = links[j];
+    var line = document.createElement("div");
+    var link = document.createElement("a");
+    link.href = c.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = (c.number < 100 ? "[" + c.number + "] " : "") + c.title;
+    line.appendChild(link);
+    sources.appendChild(line);
+  }
+}
+function saveReminder(result) {
+  if (result.plan && result.plan.reminder && result.plan.agents.indexOf("care") >= 0) {
+    var list = JSON.parse(localStorage.getItem("sehaty_reminders") || "[]");
+    list.push(result.plan.reminder);
+    localStorage.setItem("sehaty_reminders", JSON.stringify(list));
+    showReminders();
+  }
+}
+loadProfile();
+applyLanguage();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+test,group,from,below,meaning,unit,url
+A1C,all,,5.7,normal,%,https://medlineplus.gov/prediabetes.html
+A1C,all,5.7,6.5,prediabetes range,%,https://medlineplus.gov/prediabetes.html
+A1C,all,6.5,,type 2 diabetes range,%,https://medlineplus.gov/prediabetes.html
+fasting blood sugar,all,,100,normal,mg/dL,https://medlineplus.gov/prediabetes.html
+fasting blood sugar,all,100,126,prediabetes range,mg/dL,https://medlineplus.gov/prediabetes.html
+fasting blood sugar,all,126,,type 2 diabetes range,mg/dL,https://medlineplus.gov/prediabetes.html
+total cholesterol,child,,170,healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+total cholesterol,child,170,,above the healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+total cholesterol,adult,,200,healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+total cholesterol,adult,200,,above the healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+non-HDL cholesterol,child,,120,healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+non-HDL cholesterol,child,120,,above the healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+non-HDL cholesterol,adult,,130,healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+non-HDL cholesterol,adult,130,,above the healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+LDL cholesterol,child,,110,healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+LDL cholesterol,child,110,,above the healthy level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+LDL cholesterol,adult,,100,optimal,mg/dL,https://medlineplus.gov/ldlthebadcholesterol.html
+LDL cholesterol,adult,100,130,near optimal,mg/dL,https://medlineplus.gov/ldlthebadcholesterol.html
+LDL cholesterol,adult,130,160,borderline high,mg/dL,https://medlineplus.gov/ldlthebadcholesterol.html
+LDL cholesterol,adult,160,190,high,mg/dL,https://medlineplus.gov/ldlthebadcholesterol.html
+LDL cholesterol,adult,190,,very high,mg/dL,https://medlineplus.gov/ldlthebadcholesterol.html
+HDL cholesterol,man,,40,low,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+HDL cholesterol,man,40,60,"not low, but 60 or more is best",mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+HDL cholesterol,man,60,,best level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+HDL cholesterol,woman,,50,low,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+HDL cholesterol,woman,50,60,"not low, but 60 or more is best",mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+HDL cholesterol,woman,60,,best level,mg/dL,https://medlineplus.gov/cholesterollevelswhatyouneedtoknow.html
+triglycerides,all,,150,normal,mg/dL,https://medlineplus.gov/triglycerides.html
+triglycerides,all,150,200,borderline high,mg/dL,https://medlineplus.gov/triglycerides.html
+triglycerides,all,200,500,high,mg/dL,https://medlineplus.gov/triglycerides.html
+triglycerides,all,500,,very high,mg/dL,https://medlineplus.gov/triglycerides.html
+VLDL cholesterol,all,,30,healthy level,mg/dL,https://medlineplus.gov/vldlcholesterol.html
+VLDL cholesterol,all,30,,above the healthy level,mg/dL,https://medlineplus.gov/vldlcholesterol.html

@@ -1,0 +1,13 @@
+.venv
+.git
+__pycache__
+.pytest_cache
+data/runtime
+data/chats
+data/patients
+data/reminders
+data/models
+.env
+apis.txt
+docs
+infra/drug_engine/data
